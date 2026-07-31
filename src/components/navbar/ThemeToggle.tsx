@@ -9,26 +9,26 @@ export const ThemeToggle: React.FC = () => {
   return (
     <button
       onClick={toggleTheme}
-      className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-        isDark ? 'bg-slate-800' : 'bg-slate-200'
-      }`}
-      role="switch"
-      aria-checked={isDark}
-      aria-label="Mavzu rejimini o'zgartirish (Light / Dark)"
+      className="relative flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 cursor-pointer select-none transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 shadow-2xs"
       title={isDark ? "Yorug' rejimga o'tish" : "Tungi rejimga o'tish"}
+      aria-label="Mavzu rejimini o'zgartirish"
     >
-      {/* Moving Knob */}
-      <span
-        className={`pointer-events-none inline-block h-7 w-7 transform rounded-full bg-white dark:bg-slate-900 shadow-md ring-0 transition duration-300 ease-in-out flex items-center justify-center ${
-          isDark ? 'translate-x-6' : 'translate-x-0'
+      {/* Sliding Highlight Knob */}
+      <div
+        className={`absolute w-7 h-7 rounded-lg bg-white dark:bg-slate-800 shadow-xs border border-slate-200/60 dark:border-slate-700/60 transition-transform duration-200 ease-out ${
+          isDark ? 'translate-x-7' : 'translate-x-0'
         }`}
-      >
-        {isDark ? (
-          <Moon className="w-4 h-4 text-indigo-400 fill-indigo-400/20" />
-        ) : (
-          <Sun className="w-4 h-4 text-amber-500 fill-amber-500/20" />
-        )}
-      </span>
+      />
+
+      {/* Sun Icon (Light indicator) */}
+      <div className="relative z-10 w-7 h-7 flex items-center justify-center">
+        <Sun className={`w-4 h-4 text-amber-500 transition-opacity duration-200 ${!isDark ? 'opacity-100' : 'opacity-40'}`} />
+      </div>
+
+      {/* Moon Icon (Dark indicator) */}
+      <div className="relative z-10 w-7 h-7 flex items-center justify-center">
+        <Moon className={`w-4 h-4 text-indigo-400 transition-opacity duration-200 ${isDark ? 'opacity-100' : 'opacity-40'}`} />
+      </div>
     </button>
   );
 };

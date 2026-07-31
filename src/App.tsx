@@ -1,11 +1,26 @@
 import { FC, useEffect, useState } from 'react';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, useLocation } from 'react-router-dom';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { AppRoutes } from './routes/AppRoutes';
 import { fetchPublicSettings } from './services/api';
 import { MaintenancePage } from './pages/MaintenancePage';
 import { useAuthStore } from './store/authStore';
+
+const MainLayout: FC<{ siteName: string }> = ({ siteName }) => {
+  const location = useLocation();
+  const isAuthPage = location.pathname === '/account' || location.pathname === '/admin/login';
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+      {!isAuthPage && <Navbar siteName={siteName} />}
+      <main className={`grow w-full ${isAuthPage ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8'}`}>
+        <AppRoutes />
+      </main>
+      {!isAuthPage && <Footer />}
+    </div>
+  );
+};
 
 export const App: FC = () => {
   const [siteName, setSiteName] = useState<string>("TarbiyaHub");
@@ -38,13 +53,7 @@ export const App: FC = () => {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
-        <Navbar siteName={siteName} />
-        <main className="grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-          <AppRoutes />
-        </main>
-        <Footer />
-      </div>
+      <MainLayout siteName={siteName} />
     </BrowserRouter>
   );
 };
