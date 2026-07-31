@@ -2,7 +2,6 @@ import { useState, useEffect, FC } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
-  BookOpen,
   Folder,
   UploadCloud,
   Settings,
@@ -20,7 +19,6 @@ import { useTheme } from '../context/ThemeContext';
 
 // Tab Views
 import { DashboardOverview } from '../components/admin/DashboardOverview';
-import { TopicsManager } from '../components/admin/TopicsManager';
 import { CategoriesManager } from '../components/admin/CategoriesManager';
 import { GoogleDriveMediaLibrary } from '../components/admin/GoogleDriveMediaLibrary';
 import { PlatformSettings } from '../components/admin/PlatformSettings';
@@ -42,7 +40,7 @@ export const AdminDashboardPage: FC = () => {
     try {
       const [cats, tops, meds] = await Promise.all([
         fetchPublicCategories(),
-        fetchAdminTopics(),
+        fetchAdminTopics().catch(() => []),
         fetchMediaList().catch(() => []),
       ]);
       setCategories(cats);
@@ -64,7 +62,6 @@ export const AdminDashboardPage: FC = () => {
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'topics', label: 'Mavzular', icon: BookOpen, count: topics.length },
     { id: 'categories', label: 'Fanlar', icon: Folder, count: categories.length },
     { id: 'media', label: 'Media Library (Drive)', icon: UploadCloud, count: media.length, highlight: true },
     { id: 'settings', label: 'Sozlamalar', icon: Settings },
@@ -183,13 +180,6 @@ export const AdminDashboardPage: FC = () => {
             categories={categories}
             media={media}
             onNavigateTab={setActiveTab}
-          />
-        )}
-        {activeTab === 'topics' && (
-          <TopicsManager
-            topics={topics}
-            categories={categories}
-            onRefresh={loadData}
           />
         )}
         {activeTab === 'categories' && (
