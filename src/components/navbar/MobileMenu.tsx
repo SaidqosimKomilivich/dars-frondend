@@ -15,8 +15,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, onOpenS
   if (!isOpen) return null;
 
   const isActive = (path: string) => location.pathname === path;
-  const isFanlarActive = location.pathname.startsWith('/topics') && location.search.includes('tab=subjects');
-  const isMavzularActive = location.pathname === '/topics' && !location.search.includes('tab=subjects');
+  const isFanlarActive = location.pathname.startsWith('/topics');
 
   return (
     <div className="fixed inset-0 z-50 md:hidden bg-black/60 backdrop-blur-md animate-in fade-in duration-200 flex flex-col">
@@ -71,7 +70,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, onOpenS
 
             {/* 2. Fanlar */}
             <Link
-              to="/topics?tab=subjects"
+              to="/topics"
               onClick={onClose}
               className={`flex items-center justify-between p-3.5 rounded-2xl text-base font-semibold transition-all ${
                 isFanlarActive
@@ -80,20 +79,6 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, onOpenS
               }`}
             >
               <span>Fanlar</span>
-              <ChevronRight className="w-4 h-4 text-slate-400" />
-            </Link>
-
-            {/* 3. Mavzular */}
-            <Link
-              to="/topics"
-              onClick={onClose}
-              className={`flex items-center justify-between p-3.5 rounded-2xl text-base font-semibold transition-all ${
-                isMavzularActive
-                  ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-900/50'
-                  : 'text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-            >
-              <span>Mavzular</span>
               <ChevronRight className="w-4 h-4 text-slate-400" />
             </Link>
           </nav>

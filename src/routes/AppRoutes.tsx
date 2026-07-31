@@ -61,6 +61,7 @@ export const AppRoutes: React.FC = () => {
 
         {/* Admin Auth & Protected Routes */}
         <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/account" element={<AdminLoginPage />} />
         <Route
           path="/admin/dashboard"
           element={
