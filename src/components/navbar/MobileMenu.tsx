@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { X, Search, ChevronRight } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
@@ -11,18 +11,12 @@ interface MobileMenuProps {
 
 export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, onOpenSearch }) => {
   const location = useLocation();
-  const [fanlarExpanded, setFanlarExpanded] = useState(false);
 
   if (!isOpen) return null;
 
   const isActive = (path: string) => location.pathname === path;
-
-  const subjects = [
-    { title: "Psixologiya", icon: "🧠", path: "/topics?category=psixologiya" },
-    { title: "Pedagogika", icon: "👨‍🏫", path: "/topics?category=pedagogika" },
-    { title: "Tarbiya", icon: "🌱", path: "/topics?category=tarbiya" },
-    { title: "Oilaviy tarbiya", icon: "👨‍👩‍👧", path: "/topics?category=oila" },
-  ];
+  const isFanlarActive = location.pathname.startsWith('/topics') && location.search.includes('tab=subjects');
+  const isMavzularActive = location.pathname === '/topics' && !location.search.includes('tab=subjects');
 
   return (
     <div className="fixed inset-0 z-50 md:hidden bg-black/60 backdrop-blur-md animate-in fade-in duration-200 flex flex-col">
@@ -75,39 +69,26 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, onOpenS
               <ChevronRight className="w-4 h-4 text-slate-400" />
             </Link>
 
-            {/* 2. Fanlar (Accordion) */}
-            <div className="space-y-1">
-              <button
-                onClick={() => setFanlarExpanded(!fanlarExpanded)}
-                className="w-full flex items-center justify-between p-3.5 rounded-2xl text-base font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
-              >
-                <span>Fanlar</span>
-                <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${fanlarExpanded ? 'rotate-90 text-indigo-500' : ''}`} />
-              </button>
-
-              {fanlarExpanded && (
-                <div className="pl-4 space-y-1 pt-1 border-l-2 border-slate-100 dark:border-slate-800 ml-3">
-                  {subjects.map((sub) => (
-                    <Link
-                      key={sub.title}
-                      to={sub.path}
-                      onClick={onClose}
-                      className="flex items-center gap-2.5 p-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
-                    >
-                      <span className="text-base">{sub.icon}</span>
-                      <span>{sub.title}</span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
+            {/* 2. Fanlar */}
+            <Link
+              to="/topics?tab=subjects"
+              onClick={onClose}
+              className={`flex items-center justify-between p-3.5 rounded-2xl text-base font-semibold transition-all ${
+                isFanlarActive
+                  ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-900/50'
+                  : 'text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              <span>Fanlar</span>
+              <ChevronRight className="w-4 h-4 text-slate-400" />
+            </Link>
 
             {/* 3. Mavzular */}
             <Link
               to="/topics"
               onClick={onClose}
               className={`flex items-center justify-between p-3.5 rounded-2xl text-base font-semibold transition-all ${
-                isActive('/topics')
+                isMavzularActive
                   ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-900/50'
                   : 'text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
