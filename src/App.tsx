@@ -8,7 +8,7 @@ import { MaintenancePage } from './pages/MaintenancePage';
 import { useAuthStore } from './store/authStore';
 
 export const App: FC = () => {
-  const [siteName, setSiteName] = useState<string>("Psixologik Tarbiya");
+  const [siteName, setSiteName] = useState<string>("TarbiyaHub");
   const [maintenanceMode, setMaintenanceMode] = useState<boolean>(false);
   const { isAuthenticated } = useAuthStore();
 
