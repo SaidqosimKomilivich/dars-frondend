@@ -1,11 +1,32 @@
-import { useState, FC, FormEvent } from 'react';
+import { useState, useEffect, FC, FormEvent } from 'react';
 import { Mail, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';
+import { fetchPublicSettings } from '../services/api';
+
+const DEFAULT_CONTACT = {
+  address: "Toshkent shahri, Universitet ko'chasi 4-uy, Psixologiya kafedrasi",
+  email: "psixologiya.darslik@edu.uz",
+  phone: "+998 (71) 200-00-00",
+  work_hours: "Dushanba — Shanba, 09:00 dan 18:00 gacha"
+};
 
 export const ContactPage: FC = () => {
+  const [contactInfo, setContactInfo] = useState<any>(DEFAULT_CONTACT);
+  const [loading, setLoading] = useState(true);
   const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    fetchPublicSettings()
+      .then((settings) => {
+        if (settings.contact_page) {
+          setContactInfo(settings.contact_page);
+        }
+      })
+      .catch((err) => console.error("Aloqa ma'lumotlarini yuklashda xatolik:", err))
+      .finally(() => setLoading(false));
+  }, []);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -14,6 +35,14 @@ export const ContactPage: FC = () => {
     setEmail('');
     setMessage('');
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-[50vh] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-emerald-500"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-12 pb-16 max-w-5xl mx-auto">
@@ -30,7 +59,7 @@ export const ContactPage: FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Contact Info Card */}
-        <div className="p-8 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-6 flex flex-col justify-between shadow-xl">
+        <div className="p-8 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-6 flex flex-col justify-between shadow-xl transition-colors duration-300">
           <div className="space-y-6">
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">Bog'lanish Ma'lumotlari</h2>
 
@@ -39,7 +68,7 @@ export const ContactPage: FC = () => {
                 <MapPin className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0 mt-1" />
                 <div>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Manzil</span>
-                  <span className="text-sm text-slate-800 dark:text-slate-200 font-medium">Toshkent shahri, Universitet ko'chasi 4-uy, Psixologiya kafedrasi</span>
+                  <span className="text-sm text-slate-800 dark:text-slate-200 font-medium">{contactInfo.address}</span>
                 </div>
               </div>
 
@@ -47,7 +76,7 @@ export const ContactPage: FC = () => {
                 <Mail className="w-6 h-6 text-teal-600 dark:text-teal-400 shrink-0 mt-1" />
                 <div>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Elektron Pochta</span>
-                  <span className="text-sm text-slate-800 dark:text-slate-200 font-medium">psixologiya.darslik@edu.uz</span>
+                  <span className="text-sm text-slate-800 dark:text-slate-200 font-medium">{contactInfo.email}</span>
                 </div>
               </div>
 
@@ -55,19 +84,19 @@ export const ContactPage: FC = () => {
                 <Phone className="w-6 h-6 text-indigo-600 dark:text-indigo-400 shrink-0 mt-1" />
                 <div>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Telefon</span>
-                  <span className="text-sm text-slate-800 dark:text-slate-200 font-medium">+998 (71) 200-00-00</span>
+                  <span className="text-sm text-slate-800 dark:text-slate-200 font-medium">{contactInfo.phone}</span>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-medium">
-            💡 Ish vaqti: Dushanba — Shanba, 09:00 dan 18:00 gacha
+            💡 Ish vaqti: {contactInfo.work_hours}
           </div>
         </div>
 
         {/* Form Card */}
-        <div className="p-8 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xl space-y-6">
+        <div className="p-8 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xl space-y-6 transition-colors duration-300">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">Xabar Yuborish</h2>
 
           {submitted ? (

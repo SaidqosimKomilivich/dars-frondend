@@ -46,7 +46,12 @@ export const fetchAdminSettings = async (): Promise<Record<string, any>> => {
   return res.data.data;
 };
 
-export const updateSettings = async (payload: { site_name?: string; maintenance_mode?: boolean }) => {
+export const updateSettings = async (payload: {
+  site_name?: string;
+  maintenance_mode?: boolean;
+  about_page?: any;
+  contact_page?: any;
+}) => {
   const res = await apiClient.post<ApiResponse<null>>('/admin/settings', payload);
   return res.data;
 };
