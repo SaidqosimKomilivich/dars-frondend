@@ -1,12 +1,12 @@
 import { useState, useEffect, FC, FormEvent } from 'react';
-import { Settings, Shield, Save, CheckCircle2, Lock, User, KeyRound, AlertCircle, BookOpen, Mail, Phone, MapPin, Clock, Share2 } from 'lucide-react';
+import { Settings, Shield, Save, CheckCircle2, Lock, User, KeyRound, AlertCircle, BookOpen, Mail, Phone, MapPin, Clock, Share2, Play, Library } from 'lucide-react';
 import { fetchAdminSettings, updateSettings, updateCredentials } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 
 export const PlatformSettings: FC = () => {
   const { user, setAuth, token } = useAuthStore();
 
-  const [activeTab, setActiveTab] = useState<'general' | 'about' | 'contact'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'about' | 'contact' | 'home'>('general');
 
   // Asosiy Ma'lumotlar States
   const [siteTitle, setSiteTitle] = useState("Psixologik Tarbiya Platformasi");
@@ -33,6 +33,23 @@ export const PlatformSettings: FC = () => {
   // Ijtimoiy Tarmoqlar States
   const [telegramUrl, setTelegramUrl] = useState("");
   const [youtubeUrl, setYoutubeUrl] = useState("");
+
+  // Bosh Sahifa States
+  const [heroBadge, setHeroBadge] = useState("");
+  const [heroTitle, setHeroTitle] = useState("");
+  const [heroDescription, setHeroDescription] = useState("");
+  const [heroStats, setHeroStats] = useState<Array<{ label: string; value: string; icon: string }>>([]);
+  const [todayLessonTag, setTodayLessonTag] = useState("");
+  const [todayLessonStatus, setTodayLessonStatus] = useState("");
+  const [todayLessonTitle, setTodayLessonTitle] = useState("");
+  const [todayLessonQuote, setTodayLessonQuote] = useState("");
+
+  const [homeVideos, setHomeVideos] = useState<any[]>([]);
+  const [homeQuizzes, setHomeQuizzes] = useState<any[]>([]);
+  const [homeQuotes, setHomeQuotes] = useState<any[]>([]);
+  const [homeLatestTimeline, setHomeLatestTimeline] = useState<any[]>([]);
+  const [homeRoadmap, setHomeRoadmap] = useState<any[]>([]);
+  const [homeStatsList, setHomeStatsList] = useState<any[]>([]);
 
   // UI Status States
   const [loading, setLoading] = useState(false);
@@ -67,6 +84,35 @@ export const PlatformSettings: FC = () => {
         if (data.social_links) {
           setTelegramUrl(data.social_links.telegram || "");
           setYoutubeUrl(data.social_links.youtube || "");
+        }
+        // Home Page settings
+        if (data.home_hero) {
+          setHeroBadge(data.home_hero.badge || "");
+          setHeroTitle(data.home_hero.title || "");
+          setHeroDescription(data.home_hero.description || "");
+          setHeroStats(data.home_hero.stats || []);
+          setTodayLessonTag(data.home_hero.today_lesson_tag || "");
+          setTodayLessonStatus(data.home_hero.today_lesson_status || "");
+          setTodayLessonTitle(data.home_hero.today_lesson_title || "");
+          setTodayLessonQuote(data.home_hero.today_lesson_quote || "");
+        }
+        if (data.home_videos) {
+          setHomeVideos(data.home_videos);
+        }
+        if (data.home_quizzes) {
+          setHomeQuizzes(data.home_quizzes);
+        }
+        if (data.home_quotes) {
+          setHomeQuotes(data.home_quotes);
+        }
+        if (data.home_latest_timeline) {
+          setHomeLatestTimeline(data.home_latest_timeline);
+        }
+        if (data.home_roadmap) {
+          setHomeRoadmap(data.home_roadmap);
+        }
+        if (data.home_stats) {
+          setHomeStatsList(data.home_stats);
         }
       } catch (err) {
         console.error("Sozlamalarni yuklashda xatolik:", err);
@@ -124,7 +170,66 @@ export const PlatformSettings: FC = () => {
         social_links: {
           telegram: telegramUrl.trim(),
           youtube: youtubeUrl.trim(),
-        }
+        },
+        home_hero: heroTitle ? {
+          badge: heroBadge.trim(),
+          title: heroTitle.trim(),
+          description: heroDescription.trim(),
+          stats: heroStats.map(hs => ({
+            label: hs.label.trim(),
+            value: hs.value.trim(),
+            icon: hs.icon
+          })),
+          today_lesson_tag: todayLessonTag.trim(),
+          today_lesson_status: todayLessonStatus.trim(),
+          today_lesson_title: todayLessonTitle.trim(),
+          today_lesson_quote: todayLessonQuote.trim(),
+        } : undefined,
+        home_videos: homeVideos.length > 0 ? homeVideos.map(hv => ({
+          id: hv.id || `v-${Date.now()}-${Math.random()}`,
+          title: hv.title.trim(),
+          category: hv.category.trim(),
+          duration: hv.duration.trim(),
+          views: Number(hv.views) || 0,
+          author: hv.author.trim(),
+          youtubeId: hv.youtubeId ? hv.youtubeId.trim() : undefined,
+          bgGradient: hv.bgGradient ? hv.bgGradient.trim() : "from-indigo-950 via-slate-900 to-emerald-950"
+        })) : undefined,
+        home_quizzes: homeQuizzes.length > 0 ? homeQuizzes.map(hq => ({
+          id: hq.id || `q-${Date.now()}-${Math.random()}`,
+          title: hq.title.trim(),
+          category: hq.category.trim(),
+          questions_count: Number(hq.questions_count) || 0,
+          time_minutes: Number(hq.time_minutes) || 0,
+          difficulty: hq.difficulty
+        })) : undefined,
+        home_quotes: homeQuotes.length > 0 ? homeQuotes.map(hq => ({
+          text: hq.text.trim(),
+          author: hq.author.trim(),
+          role: hq.role.trim()
+        })) : undefined,
+        home_latest_timeline: homeLatestTimeline.length > 0 ? homeLatestTimeline.map(hl => ({
+          id: hl.id || `timeline-${Date.now()}-${Math.random()}`,
+          title: hl.title.trim(),
+          type: hl.type,
+          category: hl.category.trim(),
+          date: hl.date.trim(),
+          link: hl.link ? hl.link.trim() : "/topics"
+        })) : undefined,
+        home_roadmap: homeRoadmap.length > 0 ? homeRoadmap.map(hr => ({
+          num: hr.num.trim(),
+          title: hr.title.trim(),
+          description: hr.description.trim(),
+          status: hr.status.trim(),
+          icon: hr.icon || "BookOpen",
+          color: hr.color ? hr.color.trim() : "border-indigo-500 text-indigo-500 bg-indigo-500/10"
+        })) : undefined,
+        home_stats: homeStatsList.length > 0 ? homeStatsList.map(hs => ({
+          label: hs.label.trim(),
+          value: hs.value.trim(),
+          icon: hs.icon,
+          color: hs.color ? hs.color.trim() : "text-indigo-500 bg-indigo-500/10"
+        })) : undefined
       });
 
       // Update password/credentials only in general tab
@@ -200,6 +305,20 @@ export const PlatformSettings: FC = () => {
         >
           Asosiy Sozlamalar
           {activeTab === 'general' && (
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-500 dark:bg-emerald-400 rounded-full" />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('home')}
+          className={`pb-3 text-xs font-bold transition-all relative ${
+            activeTab === 'home'
+              ? 'text-emerald-500 dark:text-emerald-400'
+              : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+          }`}
+        >
+          Bosh Sahifa
+          {activeTab === 'home' && (
             <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-500 dark:bg-emerald-400 rounded-full" />
           )}
         </button>
@@ -374,7 +493,788 @@ export const PlatformSettings: FC = () => {
           </div>
         )}
 
-        {/* TAB 2: ABOUT PAGE EDITOR */}
+        {/* TAB 2: HOME PAGE EDITOR */}
+        {activeTab === 'home' && (
+          <div className="space-y-6">
+            {/* Section 1: Hero Banner */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4 transition-colors duration-300">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Settings className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                <span>Hero Banner Sozlamalari</span>
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                    Hero Badge (Yuqori nishon)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={heroBadge}
+                    onChange={(e) => setHeroBadge(e.target.value)}
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                    Sarlavha (Main Title)
+                  </label>
+                  <textarea
+                    required
+                    rows={2}
+                    value={heroTitle}
+                    onChange={(e) => setHeroTitle(e.target.value)}
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                    Tavsif (Description)
+                  </label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={heroDescription}
+                    onChange={(e) => setHeroDescription(e.target.value)}
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+              </div>
+
+              {/* Kun Darsligi Card */}
+              <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-4">
+                <h4 className="text-xs font-bold text-indigo-600 dark:text-indigo-400">Kun Darsligi Kartasi</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                      Karta Nishoni
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={todayLessonTag}
+                      onChange={(e) => setTodayLessonTag(e.target.value)}
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                      Karta Statusi
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={todayLessonStatus}
+                      onChange={(e) => setTodayLessonStatus(e.target.value)}
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                      Darslik Nomi
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={todayLessonTitle}
+                      onChange={(e) => setTodayLessonTitle(e.target.value)}
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                      Darslik Iqtibosi (Tavsifi)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={todayLessonQuote}
+                      onChange={(e) => setTodayLessonQuote(e.target.value)}
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Hero Stats */}
+              <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-4">
+                <h4 className="text-xs font-bold text-indigo-600 dark:text-indigo-400">Hero Kichik Statistikalar (3 ta)</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {heroStats.map((item, index) => (
+                    <div key={index} className="p-3 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-2">
+                      <input
+                        type="text"
+                        placeholder="Label"
+                        value={item.label}
+                        onChange={(e) => {
+                          const updated = [...heroStats];
+                          updated[index].label = e.target.value;
+                          setHeroStats(updated);
+                        }}
+                        className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Value"
+                        value={item.value}
+                        onChange={(e) => {
+                          const updated = [...heroStats];
+                          updated[index].value = e.target.value;
+                          setHeroStats(updated);
+                        }}
+                        className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs"
+                      />
+                      <select
+                        value={item.icon}
+                        onChange={(e) => {
+                          const updated = [...heroStats];
+                          updated[index].icon = e.target.value;
+                          setHeroStats(updated);
+                        }}
+                        className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-white"
+                      >
+                        <option value="BookOpen">BookOpen</option>
+                        <option value="Users">Users</option>
+                        <option value="Award">Award</option>
+                      </select>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Section 2: Video Lessons */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4 transition-colors duration-300">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Play className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                  <span>Video Darslar Ro'yxati</span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setHomeVideos([...homeVideos, { id: `v-${Date.now()}`, title: "", category: "Amaliy Psixologiya", duration: "10:00", views: 0, author: "", bgGradient: "from-purple-900 via-indigo-900 to-slate-900" }])}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                >
+                  + Video Qo'shish
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {homeVideos.map((video, index) => (
+                  <div key={index} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 relative">
+                    <button
+                      type="button"
+                      onClick={() => setHomeVideos(homeVideos.filter((_, i) => i !== index))}
+                      className="absolute top-4 right-4 text-xs text-red-500 font-bold hover:underline font-mono"
+                    >
+                      O'chirish
+                    </button>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      <div className="sm:col-span-2">
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Sarlavha</label>
+                        <input
+                          type="text"
+                          required
+                          value={video.title}
+                          onChange={(e) => {
+                            const updated = [...homeVideos];
+                            updated[index].title = e.target.value;
+                            setHomeVideos(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Kategoriya</label>
+                        <input
+                          type="text"
+                          required
+                          value={video.category}
+                          onChange={(e) => {
+                            const updated = [...homeVideos];
+                            updated[index].category = e.target.value;
+                            setHomeVideos(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Davomiyligi (masalan: 12:45)</label>
+                        <input
+                          type="text"
+                          required
+                          value={video.duration}
+                          onChange={(e) => {
+                            const updated = [...homeVideos];
+                            updated[index].duration = e.target.value;
+                            setHomeVideos(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Ko'rishlar soni</label>
+                        <input
+                          type="number"
+                          required
+                          value={video.views}
+                          onChange={(e) => {
+                            const updated = [...homeVideos];
+                            updated[index].views = Number(e.target.value);
+                            setHomeVideos(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Muallif</label>
+                        <input
+                          type="text"
+                          required
+                          value={video.author}
+                          onChange={(e) => {
+                            const updated = [...homeVideos];
+                            updated[index].author = e.target.value;
+                            setHomeVideos(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">YouTube Video ID (Ixtiyoriy)</label>
+                        <input
+                          type="text"
+                          value={video.youtubeId || ""}
+                          placeholder="masalan: dQw4w9WgXcQ"
+                          onChange={(e) => {
+                            const updated = [...homeVideos];
+                            updated[index].youtubeId = e.target.value;
+                            setHomeVideos(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Orqa Fon Gradienti</label>
+                        <input
+                          type="text"
+                          value={video.bgGradient || ""}
+                          placeholder="from-purple-900 via-indigo-900 to-slate-900"
+                          onChange={(e) => {
+                            const updated = [...homeVideos];
+                            updated[index].bgGradient = e.target.value;
+                            setHomeVideos(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Section 3: Interactive Tests */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4 transition-colors duration-300">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                  <span>Testlar Ro'yxati</span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setHomeQuizzes([...homeQuizzes, { id: `q-${Date.now()}`, title: "", category: "Psixologiya", questions_count: 10, time_minutes: 10, difficulty: "Boshlang'ich" }])}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                >
+                  + Test Qo'shish
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {homeQuizzes.map((quiz, index) => (
+                  <div key={index} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 relative">
+                    <button
+                      type="button"
+                      onClick={() => setHomeQuizzes(homeQuizzes.filter((_, i) => i !== index))}
+                      className="absolute top-4 right-4 text-xs text-red-500 font-bold hover:underline font-mono"
+                    >
+                      O'chirish
+                    </button>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      <div className="sm:col-span-2">
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Sarlavha</label>
+                        <input
+                          type="text"
+                          required
+                          value={quiz.title}
+                          onChange={(e) => {
+                            const updated = [...homeQuizzes];
+                            updated[index].title = e.target.value;
+                            setHomeQuizzes(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Kategoriya</label>
+                        <input
+                          type="text"
+                          required
+                          value={quiz.category}
+                          onChange={(e) => {
+                            const updated = [...homeQuizzes];
+                            updated[index].category = e.target.value;
+                            setHomeQuizzes(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Savollar soni</label>
+                        <input
+                          type="number"
+                          required
+                          value={quiz.questions_count}
+                          onChange={(e) => {
+                            const updated = [...homeQuizzes];
+                            updated[index].questions_count = Number(e.target.value);
+                            setHomeQuizzes(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Vaqt (Daqiqalar)</label>
+                        <input
+                          type="number"
+                          required
+                          value={quiz.time_minutes}
+                          onChange={(e) => {
+                            const updated = [...homeQuizzes];
+                            updated[index].time_minutes = Number(e.target.value);
+                            setHomeQuizzes(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Qiyinchilik Darajasi</label>
+                        <select
+                          value={quiz.difficulty}
+                          onChange={(e) => {
+                            const updated = [...homeQuizzes];
+                            updated[index].difficulty = e.target.value as any;
+                            setHomeQuizzes(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        >
+                          <option value="Boshlang'ich">Boshlang'ich</option>
+                          <option value="O'rta">O'rta</option>
+                          <option value="Murakkab">Murakkab</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Section 4: Daily Quotes */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4 transition-colors duration-300">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Share2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                  <span>Kun Psixologik Iqtiboslari</span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setHomeQuotes([...homeQuotes, { text: "", author: "", role: "" }])}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                >
+                  + Iqtibos Qo'shish
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {homeQuotes.map((quote, index) => (
+                  <div key={index} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 relative">
+                    <button
+                      type="button"
+                      onClick={() => setHomeQuotes(homeQuotes.filter((_, i) => i !== index))}
+                      className="absolute top-4 right-4 text-xs text-red-500 font-bold hover:underline font-mono"
+                    >
+                      O'chirish
+                    </button>
+
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Iqtibos Matni</label>
+                        <textarea
+                          required
+                          rows={2}
+                          value={quote.text}
+                          onChange={(e) => {
+                            const updated = [...homeQuotes];
+                            updated[index].text = e.target.value;
+                            setHomeQuotes(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Muallif</label>
+                          <input
+                            type="text"
+                            required
+                            value={quote.author}
+                            onChange={(e) => {
+                              const updated = [...homeQuotes];
+                              updated[index].author = e.target.value;
+                              setHomeQuotes(updated);
+                            }}
+                            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Muallif Unvoni / Kasbi</label>
+                          <input
+                            type="text"
+                            required
+                            value={quote.role}
+                            onChange={(e) => {
+                              const updated = [...homeQuotes];
+                              updated[index].role = e.target.value;
+                              setHomeQuotes(updated);
+                            }}
+                            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Section 5: Latest Content Timeline */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4 transition-colors duration-300">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                  <span>So'nggi Qo'shilgan Materiallar</span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setHomeLatestTimeline([...homeLatestTimeline, { id: `item-${Date.now()}`, title: "", type: "lesson", category: "Metodika", date: new Date().toISOString().split('T')[0], link: "/topics" }])}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                >
+                  + Material Qo'shish
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {homeLatestTimeline.map((item, index) => (
+                  <div key={index} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 relative">
+                    <button
+                      type="button"
+                      onClick={() => setHomeLatestTimeline(homeLatestTimeline.filter((_, i) => i !== index))}
+                      className="absolute top-4 right-4 text-xs text-red-500 font-bold hover:underline font-mono"
+                    >
+                      O'chirish
+                    </button>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      <div className="sm:col-span-2">
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Material Sarlavhasi</label>
+                        <input
+                          type="text"
+                          required
+                          value={item.title}
+                          onChange={(e) => {
+                            const updated = [...homeLatestTimeline];
+                            updated[index].title = e.target.value;
+                            setHomeLatestTimeline(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Turi (Type)</label>
+                        <select
+                          value={item.type}
+                          onChange={(e) => {
+                            const updated = [...homeLatestTimeline];
+                            updated[index].type = e.target.value;
+                            setHomeLatestTimeline(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        >
+                          <option value="lesson">Dars (Lesson)</option>
+                          <option value="video">Video</option>
+                          <option value="pdf">PDF</option>
+                          <option value="article">Maqola (Article)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Kategoriya</label>
+                        <input
+                          type="text"
+                          required
+                          value={item.category}
+                          onChange={(e) => {
+                            const updated = [...homeLatestTimeline];
+                            updated[index].category = e.target.value;
+                            setHomeLatestTimeline(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Sana (masalan: 2026-08-12)</label>
+                        <input
+                          type="text"
+                          required
+                          value={item.date}
+                          onChange={(e) => {
+                            const updated = [...homeLatestTimeline];
+                            updated[index].date = e.target.value;
+                            setHomeLatestTimeline(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Havola (Link)</label>
+                        <input
+                          type="text"
+                          required
+                          value={item.link}
+                          onChange={(e) => {
+                            const updated = [...homeLatestTimeline];
+                            updated[index].link = e.target.value;
+                            setHomeLatestTimeline(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Section 6: Learning Path Timeline Roadmap */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4 transition-colors duration-300">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                  <span>Roadmap O'rganish Bosqichlari</span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setHomeRoadmap([...homeRoadmap, { num: `0${homeRoadmap.length + 1}`, title: "", description: "", status: "Yangi", icon: "BookOpen", color: "border-indigo-500 text-indigo-500 bg-indigo-500/10" }])}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                >
+                  + Bosqich Qo'shish
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {homeRoadmap.map((step, index) => (
+                  <div key={index} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 relative">
+                    <button
+                      type="button"
+                      onClick={() => setHomeRoadmap(homeRoadmap.filter((_, i) => i !== index))}
+                      className="absolute top-4 right-4 text-xs text-red-500 font-bold hover:underline font-mono"
+                    >
+                      O'chirish
+                    </button>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Raqami (masalan: 01)</label>
+                        <input
+                          type="text"
+                          required
+                          value={step.num}
+                          onChange={(e) => {
+                            const updated = [...homeRoadmap];
+                            updated[index].num = e.target.value;
+                            setHomeRoadmap(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Bosqich Sarlavhasi</label>
+                        <input
+                          type="text"
+                          required
+                          value={step.title}
+                          onChange={(e) => {
+                            const updated = [...homeRoadmap];
+                            updated[index].title = e.target.value;
+                            setHomeRoadmap(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div className="sm:col-span-3">
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Bosqich Tavsifi</label>
+                        <textarea
+                          required
+                          rows={2}
+                          value={step.description}
+                          onChange={(e) => {
+                            const updated = [...homeRoadmap];
+                            updated[index].description = e.target.value;
+                            setHomeRoadmap(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Status</label>
+                        <input
+                          type="text"
+                          required
+                          value={step.status}
+                          onChange={(e) => {
+                            const updated = [...homeRoadmap];
+                            updated[index].status = e.target.value;
+                            setHomeRoadmap(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Ikonka (Lucide Icon)</label>
+                        <select
+                          value={step.icon || "BookOpen"}
+                          onChange={(e) => {
+                            const updated = [...homeRoadmap];
+                            updated[index].icon = e.target.value;
+                            setHomeRoadmap(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        >
+                          <option value="Flag">Flag</option>
+                          <option value="BookOpen">BookOpen</option>
+                          <option value="Layers">Layers</option>
+                          <option value="Video">Video</option>
+                          <option value="HelpCircle">HelpCircle</option>
+                          <option value="CheckCircle2">CheckCircle2</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Klass/Rang Stillari</label>
+                        <input
+                          type="text"
+                          required
+                          value={step.color}
+                          onChange={(e) => {
+                            const updated = [...homeRoadmap];
+                            updated[index].color = e.target.value;
+                            setHomeRoadmap(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Section 7: Resource Stats */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4 transition-colors duration-300">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Library className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                  <span>Platforma Resurs Statistikasi (6 ta Karta)</span>
+                </h3>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {homeStatsList.map((stat, index) => (
+                  <div key={index} className="p-3 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Nomlanishi</label>
+                        <input
+                          type="text"
+                          required
+                          value={stat.label}
+                          onChange={(e) => {
+                            const updated = [...homeStatsList];
+                            updated[index].label = e.target.value;
+                            setHomeStatsList(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Qiymati (Value)</label>
+                        <input
+                          type="text"
+                          required
+                          value={stat.value}
+                          onChange={(e) => {
+                            const updated = [...homeStatsList];
+                            updated[index].value = e.target.value;
+                            setHomeStatsList(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Ikonka (Lucide Icon)</label>
+                        <select
+                          value={stat.icon}
+                          onChange={(e) => {
+                            const updated = [...homeStatsList];
+                            updated[index].icon = e.target.value;
+                            setHomeStatsList(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-white"
+                        >
+                          <option value="Library">Library</option>
+                          <option value="BookOpen">BookOpen</option>
+                          <option value="Video">Video</option>
+                          <option value="HelpCircle">HelpCircle</option>
+                          <option value="FileText">FileText</option>
+                          <option value="Award">Award</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold block text-slate-700 dark:text-slate-300">Klass/Rang Stillari</label>
+                        <input
+                          type="text"
+                          required
+                          value={stat.color}
+                          onChange={(e) => {
+                            const updated = [...homeStatsList];
+                            updated[index].color = e.target.value;
+                            setHomeStatsList(updated);
+                          }}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: ABOUT PAGE EDITOR */}
         {activeTab === 'about' && (
           <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-6 transition-colors duration-300">
             <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -541,7 +1441,7 @@ export const PlatformSettings: FC = () => {
           </div>
         )}
 
-        {/* TAB 3: CONTACT PAGE EDITOR */}
+        {/* TAB 4: CONTACT PAGE EDITOR */}
         {activeTab === 'contact' && (
           <div className="space-y-6">
             <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-6 transition-colors duration-300">

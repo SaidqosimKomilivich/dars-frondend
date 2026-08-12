@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
 import { Quote, RefreshCw, Sparkles } from 'lucide-react';
 
-export const DailyQuoteCard: React.FC = () => {
-  const quotes = [
+interface DailyQuoteCardProps {
+  quotes?: any[];
+}
+
+export const DailyQuoteCard: React.FC<DailyQuoteCardProps> = ({ quotes }) => {
+  const defaultQuotes = [
     {
       text: "O'zining his-tuyg'ularini anglay olgan inson boshqalarni tushunish va boshqarish qudratiga ega bo'ladi.",
       author: "Daniele Goleman",
@@ -25,13 +29,14 @@ export const DailyQuoteCard: React.FC = () => {
     },
   ];
 
+  const list = (quotes && quotes.length > 0) ? quotes : defaultQuotes;
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const nextQuote = () => {
-    setCurrentIndex((prev) => (prev + 1) % quotes.length);
+    setCurrentIndex((prev) => (prev + 1) % list.length);
   };
 
-  const active = quotes[currentIndex];
+  const active = list[currentIndex % list.length] || defaultQuotes[0];
 
   return (
     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-900 via-slate-900 to-slate-950 border border-indigo-500/20 p-8 text-white shadow-xl">

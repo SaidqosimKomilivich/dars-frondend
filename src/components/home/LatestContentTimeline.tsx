@@ -3,8 +3,12 @@ import { Link } from 'react-router-dom';
 import { BookOpen, Video, FileText, Calendar, ArrowUpRight } from 'lucide-react';
 import { formatDate } from '../../utils/dateFormatter';
 
-export const LatestContentTimeline: React.FC = () => {
-  const timelineItems = [
+interface LatestContentTimelineProps {
+  items?: any[];
+}
+
+export const LatestContentTimeline: React.FC<LatestContentTimelineProps> = ({ items }) => {
+  const defaultItems = [
     {
       id: 'item-1',
       title: "Stress va Xavotirni Boshqarish Metodologiyasi (PDF Qo'llanma)",
@@ -39,23 +43,25 @@ export const LatestContentTimeline: React.FC = () => {
     },
   ];
 
+  const list = (items && items.length > 0) ? items : defaultItems;
+
   const getTypeBadge = (type: string) => {
     switch (type) {
       case 'video':
         return (
-          <span className="p-2 rounded-xl bg-red-500/10 text-red-500 border border-red-500/20">
+          <span className="p-2 rounded-xl bg-red-500/10 text-red-500 border border-red-500/20 animate-fade-in">
             <Video className="w-4 h-4" />
           </span>
         );
       case 'pdf':
         return (
-          <span className="p-2 rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
+          <span className="p-2 rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20 animate-fade-in">
             <FileText className="w-4 h-4" />
           </span>
         );
       default:
         return (
-          <span className="p-2 rounded-xl bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
+          <span className="p-2 rounded-xl bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 animate-fade-in">
             <BookOpen className="w-4 h-4" />
           </span>
         );
@@ -77,7 +83,7 @@ export const LatestContentTimeline: React.FC = () => {
 
       {/* Timeline container */}
       <div className="relative border-l-2 border-slate-200 dark:border-slate-800 ml-4 pl-6 space-y-6">
-        {timelineItems.map((item) => (
+        {list.map((item) => (
           <div key={item.id} className="relative group">
             {/* Timeline dot / icon */}
             <div className="absolute -left-[41px] top-1">
@@ -104,7 +110,7 @@ export const LatestContentTimeline: React.FC = () => {
               </div>
 
               <Link
-                to={item.link}
+                to={item.link || '/topics'}
                 className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 bg-slate-100 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 px-3.5 py-2 rounded-xl transition-all"
               >
                 <span>O'tish</span>

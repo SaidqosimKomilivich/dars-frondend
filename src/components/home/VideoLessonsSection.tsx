@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Play, Clock, Eye, Video, CheckCircle2 } from 'lucide-react';
 
-interface VideoLesson {
+export interface VideoLesson {
   id: string;
   title: string;
   category: string;
@@ -12,10 +12,14 @@ interface VideoLesson {
   bgGradient: string;
 }
 
-export const VideoLessonsSection: React.FC = () => {
+interface VideoLessonsSectionProps {
+  videos?: VideoLesson[];
+}
+
+export const VideoLessonsSection: React.FC<VideoLessonsSectionProps> = ({ videos }) => {
   const [activeVideo, setActiveVideo] = useState<VideoLesson | null>(null);
 
-  const videoLessons: VideoLesson[] = [
+  const defaultVideos: VideoLesson[] = [
     {
       id: 'v1',
       title: "Stressni 5 Daqiqada Yengish Texnikasi (Nafas mashqlari)",
@@ -45,6 +49,8 @@ export const VideoLessonsSection: React.FC = () => {
     },
   ];
 
+  const list = (videos && videos.length > 0) ? videos : defaultVideos;
+
   return (
     <section className="space-y-6">
       <div className="flex items-center justify-between">
@@ -65,14 +71,14 @@ export const VideoLessonsSection: React.FC = () => {
 
       {/* Grid: 3 Cols Desktop, 1 Col Mobile */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {videoLessons.map((video) => (
+        {list.map((video) => (
           <div
             key={video.id}
             onClick={() => setActiveVideo(video)}
             className="group relative rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col justify-between"
           >
             {/* Thumbnail Box */}
-            <div className={`relative h-48 bg-gradient-to-tr ${video.bgGradient} p-4 flex flex-col justify-between overflow-hidden`}>
+            <div className={`relative h-48 bg-gradient-to-tr ${video.bgGradient || 'from-indigo-950 via-slate-900 to-emerald-950'} p-4 flex flex-col justify-between overflow-hidden`}>
               <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-colors" />
 
               {/* Category Pill */}
@@ -132,8 +138,20 @@ export const VideoLessonsSection: React.FC = () => {
 
             <div className="aspect-video rounded-2xl bg-black flex items-center justify-center text-slate-500 border border-slate-800">
               <div className="text-center space-y-2">
-                <Play className="w-12 h-12 text-red-500 mx-auto" />
-                <p className="text-sm font-medium">Video namoyish rejimi (Player)</p>
+                {activeVideo.youtubeId ? (
+                  <iframe
+                    title={activeVideo.title}
+                    src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1`}
+                    className="w-full h-full rounded-2xl"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <>
+                    <Play className="w-12 h-12 text-red-500 mx-auto" />
+                    <p className="text-sm font-medium">Video namoyish rejimi (Player)</p>
+                  </>
+                )}
               </div>
             </div>
 

@@ -1,12 +1,42 @@
 import React from 'react';
-import { Sparkles, ArrowRight, Play, BookOpen, Users, Award } from 'lucide-react';
+import { Sparkles, ArrowRight, Play, BookOpen, Users, Award, HelpCircle, FileText, Library, HeartHandshake, Settings, GraduationCap } from 'lucide-react';
+
+const iconMap: Record<string, any> = {
+  BookOpen,
+  Users,
+  Award,
+  HelpCircle,
+  FileText,
+  Library,
+  HeartHandshake,
+  Settings,
+  GraduationCap
+};
+
+const getIconComponent = (iconName: string) => {
+  return iconMap[iconName] || BookOpen;
+};
 
 interface HeroBannerProps {
   onStartLearning: () => void;
   onWatchVideos: () => void;
+  data?: any;
 }
 
-export const HeroBanner: React.FC<HeroBannerProps> = ({ onStartLearning, onWatchVideos }) => {
+export const HeroBanner: React.FC<HeroBannerProps> = ({ onStartLearning, onWatchVideos, data }) => {
+  const badge = data?.badge || "Zamonaviy Psixologik Ta'lim Hubi";
+  const title = data?.title || "Ruhiy Tarbiya va Shaxsiy Rivojlanish";
+  const description = data?.description || "Ilmiy va amaliy psixologiya, pedagogik metodlar hamda shaxsiy o'sish bo'yicha interaktiv darsliklar, video qo'llanmalar va testlar to'plami.";
+  const stats = data?.stats || [
+    { label: "Materiallar", value: "120+ dars", icon: "BookOpen" },
+    { label: "Foydalanuvchilar", value: "5,000+", icon: "Users" },
+    { label: "Daraja", value: "Professional", icon: "Award" }
+  ];
+  const todayLessonTag = data?.today_lesson_tag || "Kun Darsligi";
+  const todayLessonStatus = data?.today_lesson_status || "Faol";
+  const todayLessonTitle = data?.today_lesson_title || "Emotsional Intellektni Rivojlantirish";
+  const todayLessonQuote = data?.today_lesson_quote || "O'z hissiyotlaringizni tushunish — ruhiy sog'lomlikning birinchi qadamidir.";
+
   return (
     <section className="relative overflow-hidden rounded-3xl bg-slate-900 text-white border border-slate-800 p-8 sm:p-12 md:p-16 shadow-2xl transition-all duration-300">
       {/* Background Ambient Glows */}
@@ -20,20 +50,17 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onStartLearning, onWatch
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 dark:bg-white/5 border border-white/15 backdrop-blur-md text-xs font-semibold text-indigo-300">
             <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-            <span>Zamonaviy Psixologik Ta'lim Hubi</span>
+            <span>{badge}</span>
           </div>
 
           {/* Heading */}
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.15]">
-            Ruhiy Tarbiya va <br />
-            <span className="bg-gradient-to-r from-indigo-400 via-emerald-400 to-teal-300 bg-clip-text text-transparent">
-              Shaxsiy Rivojlanish
-            </span>
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.15] whitespace-pre-line">
+            {title}
           </h1>
 
           {/* Subtitle */}
           <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
-            Ilmiy va amaliy psixologiya, pedagogik metodlar hamda shaxsiy o'sish bo'yicha interaktiv darsliklar, video qo'llanmalar va testlar to'plami.
+            {description}
           </p>
 
           {/* CTA Buttons */}
@@ -57,35 +84,20 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onStartLearning, onWatch
 
           {/* Micro Stats Bar */}
           <div className="pt-6 border-t border-white/10 grid grid-cols-3 gap-4 max-w-md">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
-                <BookOpen className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-xs font-medium text-slate-400">Materiallar</p>
-                <p className="text-sm font-bold text-white">120+ dars</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                <Users className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-xs font-medium text-slate-400">Foydalanuvchilar</p>
-                <p className="text-sm font-bold text-white">5,000+</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
-                <Award className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-xs font-medium text-slate-400">Daraja</p>
-                <p className="text-sm font-bold text-white">Professional</p>
-              </div>
-            </div>
+            {stats.slice(0, 3).map((item: any, idx: number) => {
+              const IconComponent = getIconComponent(item.icon);
+              return (
+                <div key={idx} className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+                    <IconComponent className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-400">{item.label}</p>
+                    <p className="text-sm font-bold text-white">{item.value}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -99,10 +111,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onStartLearning, onWatch
             {/* Floating Card Top */}
             <div className="relative z-10 p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-emerald-300 uppercase tracking-wider">Kun Darsligi</span>
-                <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-medium">Faol</span>
+                <span className="text-xs font-semibold text-emerald-300 uppercase tracking-wider">{todayLessonTag}</span>
+                <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-medium">{todayLessonStatus}</span>
               </div>
-              <p className="text-sm font-bold text-white">Emotsional Intellektni Rivojlantirish</p>
+              <p className="text-sm font-bold text-white">{todayLessonTitle}</p>
             </div>
 
             {/* Floating Card Bottom Visual */}
@@ -113,7 +125,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onStartLearning, onWatch
                 </div>
               </div>
               <p className="text-xs text-slate-300 font-medium px-4">
-                "O'z hissiyotlaringizni tushunish — ruhiy sog'lomlikning birinchi qadamidir."
+                "{todayLessonQuote}"
               </p>
             </div>
 

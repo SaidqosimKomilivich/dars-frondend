@@ -1,7 +1,7 @@
 import React from 'react';
-import { HelpCircle, Clock, CheckCircle, ArrowRight, Award, Zap } from 'lucide-react';
+import { HelpCircle, Clock, ArrowRight, Award, Zap } from 'lucide-react';
 
-interface QuizCard {
+export interface QuizCard {
   id: string;
   title: string;
   category: string;
@@ -11,8 +11,12 @@ interface QuizCard {
   completed?: boolean;
 }
 
-export const InteractiveTestsSection: React.FC = () => {
-  const sampleQuizzes: QuizCard[] = [
+interface InteractiveTestsSectionProps {
+  quizzes?: QuizCard[];
+}
+
+export const InteractiveTestsSection: React.FC<InteractiveTestsSectionProps> = ({ quizzes }) => {
+  const defaultQuizzes: QuizCard[] = [
     {
       id: 'q1',
       title: "Emotsional Intellekt va O'z-o'zini Anglash Testi",
@@ -39,6 +43,8 @@ export const InteractiveTestsSection: React.FC = () => {
     },
   ];
 
+  const list = (quizzes && quizzes.length > 0) ? quizzes : defaultQuizzes;
+
   return (
     <section className="space-y-6">
       <div className="flex items-center justify-between">
@@ -59,7 +65,7 @@ export const InteractiveTestsSection: React.FC = () => {
 
       {/* Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {sampleQuizzes.map((quiz) => (
+        {list.map((quiz) => (
           <div
             key={quiz.id}
             className="group relative rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 flex flex-col justify-between hover:border-indigo-500/50 hover:shadow-xl transition-all duration-300"

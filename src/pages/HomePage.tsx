@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, FC } from 'react';
 import { Category, Topic } from '../types';
-import { fetchPublicCategories, fetchPublicTopics } from '../services/api';
+import { fetchPublicCategories, fetchPublicTopics, fetchPublicSettings } from '../services/api';
 
 // Home Hub Subcomponents
 import { HeroBanner } from '../components/home/HeroBanner';
@@ -22,6 +22,15 @@ export const HomePage: FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
 
+  // Dynamic Home Page Settings States
+  const [homeHero, setHomeHero] = useState<any>(null);
+  const [homeVideos, setHomeVideos] = useState<any[]>([]);
+  const [homeQuizzes, setHomeQuizzes] = useState<any[]>([]);
+  const [homeQuotes, setHomeQuotes] = useState<any[]>([]);
+  const [homeLatestTimeline, setHomeLatestTimeline] = useState<any[]>([]);
+  const [homeRoadmap, setHomeRoadmap] = useState<any[]>([]);
+  const [homeStats, setHomeStats] = useState<any[]>([]);
+
   // Section Refs for smooth scrolling CTA actions
   const subjectsRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLDivElement>(null);
@@ -30,12 +39,22 @@ export const HomePage: FC = () => {
     const loadData = async () => {
       setLoading(true);
       try {
-        const [cats, tops] = await Promise.all([
+        const [cats, tops, settings] = await Promise.all([
           fetchPublicCategories(),
           fetchPublicTopics(selectedCategory),
+          fetchPublicSettings(),
         ]);
         setCategories(cats);
         setTopics(tops);
+        if (settings) {
+          setHomeHero(settings.home_hero);
+          setHomeVideos(settings.home_videos || []);
+          setHomeQuizzes(settings.home_quizzes || []);
+          setHomeQuotes(settings.home_quotes || []);
+          setHomeLatestTimeline(settings.home_latest_timeline || []);
+          setHomeRoadmap(settings.home_roadmap || []);
+          setHomeStats(settings.home_stats || []);
+        }
       } catch (err) {
         console.error("Error loading home page data:", err);
       } finally {
@@ -65,6 +84,7 @@ export const HomePage: FC = () => {
       <HeroBanner
         onStartLearning={handleScrollToSubjects}
         onWatchVideos={handleScrollToVideos}
+        data={homeHero}
       />
 
       {/* 2. Quick Search */}
@@ -109,23 +129,23 @@ export const HomePage: FC = () => {
 
       {/* 6. Video Lessons Section (YouTube Style) */}
       <div ref={videoRef} className="scroll-mt-24">
-        <VideoLessonsSection />
+        <VideoLessonsSection videos={homeVideos} />
       </div>
 
       {/* 7. Interactive Tests Section */}
-      <InteractiveTestsSection />
+      <InteractiveTestsSection quizzes={homeQuizzes} />
 
       {/* 8. Daily Motivation / Psychology Quote Card */}
-      <DailyQuoteCard />
+      <DailyQuoteCard quotes={homeQuotes} />
 
       {/* 9. Latest Content Timeline */}
-      <LatestContentTimeline />
+      <LatestContentTimeline items={homeLatestTimeline} />
 
       {/* 10. Learning Path Timeline Roadmap */}
-      <LearningPathTimeline />
+      <LearningPathTimeline steps={homeRoadmap} />
 
       {/* 11. Platform Statistics */}
-      <PlatformStats />
+      <PlatformStats stats={homeStats} />
     </div>
   );
 };
