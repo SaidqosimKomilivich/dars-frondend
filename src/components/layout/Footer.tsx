@@ -1,8 +1,26 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Send, Video, Heart, ShieldCheck, Mail, Info, FileText } from 'lucide-react';
+import { fetchPublicSettings } from '../../services/api';
+
+const DEFAULT_SOCIALS = {
+  telegram: "https://t.me",
+  youtube: "https://youtube.com"
+};
 
 export const Footer: React.FC = () => {
+  const [socials, setSocials] = useState<any>(DEFAULT_SOCIALS);
+
+  useEffect(() => {
+    fetchPublicSettings()
+      .then((settings) => {
+        if (settings.social_links) {
+          setSocials(settings.social_links);
+        }
+      })
+      .catch((err) => console.error("Ijtimoiy tarmoq sozlamalarini yuklashda xatolik:", err));
+  }, []);
+
   return (
     <footer className="bg-slate-900 text-slate-400 pt-16 pb-12 mt-20 border-t border-slate-800 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -59,7 +77,7 @@ export const Footer: React.FC = () => {
             <h4 className="text-xs font-bold text-white uppercase tracking-wider">Ijtimoiy Tarmoqlar</h4>
             <div className="space-y-2 text-xs">
               <a
-                href="https://t.me"
+                href={socials.telegram || "https://t.me"}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all border border-white/5"
@@ -68,7 +86,7 @@ export const Footer: React.FC = () => {
                 <span>Telegram Kanal</span>
               </a>
               <a
-                href="https://youtube.com"
+                href={socials.youtube || "https://youtube.com"}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all border border-white/5"

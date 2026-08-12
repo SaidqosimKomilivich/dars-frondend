@@ -51,6 +51,7 @@ export const updateSettings = async (payload: {
   maintenance_mode?: boolean;
   about_page?: any;
   contact_page?: any;
+  social_links?: any;
 }) => {
   const res = await apiClient.post<ApiResponse<null>>('/admin/settings', payload);
   return res.data;

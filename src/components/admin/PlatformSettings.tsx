@@ -1,5 +1,5 @@
 import { useState, useEffect, FC, FormEvent } from 'react';
-import { Settings, Shield, Save, CheckCircle2, Lock, User, KeyRound, AlertCircle, BookOpen, Mail, Phone, MapPin, Clock } from 'lucide-react';
+import { Settings, Shield, Save, CheckCircle2, Lock, User, KeyRound, AlertCircle, BookOpen, Mail, Phone, MapPin, Clock, Share2 } from 'lucide-react';
 import { fetchAdminSettings, updateSettings, updateCredentials } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 
@@ -30,6 +30,10 @@ export const PlatformSettings: FC = () => {
   const [contactPhone, setContactPhone] = useState("");
   const [contactWorkHours, setContactWorkHours] = useState("");
 
+  // Ijtimoiy Tarmoqlar States
+  const [telegramUrl, setTelegramUrl] = useState("");
+  const [youtubeUrl, setYoutubeUrl] = useState("");
+
   // UI Status States
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
@@ -59,6 +63,10 @@ export const PlatformSettings: FC = () => {
           setContactEmail(data.contact_page.email || "");
           setContactPhone(data.contact_page.phone || "");
           setContactWorkHours(data.contact_page.work_hours || "");
+        }
+        if (data.social_links) {
+          setTelegramUrl(data.social_links.telegram || "");
+          setYoutubeUrl(data.social_links.youtube || "");
         }
       } catch (err) {
         console.error("Sozlamalarni yuklashda xatolik:", err);
@@ -112,6 +120,10 @@ export const PlatformSettings: FC = () => {
           email: contactEmail.trim(),
           phone: contactPhone.trim(),
           work_hours: contactWorkHours.trim(),
+        },
+        social_links: {
+          telegram: telegramUrl.trim(),
+          youtube: youtubeUrl.trim(),
         }
       });
 
@@ -531,77 +543,115 @@ export const PlatformSettings: FC = () => {
 
         {/* TAB 3: CONTACT PAGE EDITOR */}
         {activeTab === 'contact' && (
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-6 transition-colors duration-300">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Mail className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              <span>Aloqa Sahifasi Tahriri</span>
-            </h3>
+          <div className="space-y-6">
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-6 transition-colors duration-300">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Mail className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <span>Aloqa Sahifasi Tahriri</span>
+              </h3>
 
-            <div className="space-y-4">
-              <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
-                  Manzil
-                </label>
-                <div className="relative">
-                  <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                  <input
-                    type="text"
-                    required
-                    value={contactAddress}
-                    onChange={(e) => setContactAddress(e.target.value)}
-                    placeholder="Toshkent shahri, Universitet ko'chasi 4-uy, Psixologiya kafedrasi"
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
+              <div className="space-y-4">
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                    Manzil
+                  </label>
+                  <div className="relative">
+                    <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                    <input
+                      type="text"
+                      required
+                      value={contactAddress}
+                      onChange={(e) => setContactAddress(e.target.value)}
+                      placeholder="Toshkent shahri, Universitet ko'chasi 4-uy, Psixologiya kafedrasi"
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                    Elektron Pochta (Email)
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                    <input
+                      type="email"
+                      required
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
+                      placeholder="psixologiya.darslik@edu.uz"
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                    Telefon Raqami
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                    <input
+                      type="text"
+                      required
+                      value={contactPhone}
+                      onChange={(e) => setContactPhone(e.target.value)}
+                      placeholder="+998 (71) 200-00-00"
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                    Ish Vaqti
+                  </label>
+                  <div className="relative">
+                    <Clock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                    <input
+                      type="text"
+                      required
+                      value={contactWorkHours}
+                      onChange={(e) => setContactWorkHours(e.target.value)}
+                      placeholder="Dushanba — Shanba, 09:00 dan 18:00 gacha"
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
                 </div>
               </div>
+            </div>
 
-              <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
-                  Elektron Pochta (Email)
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            {/* Section 2: Ijtimoiy Tarmoqlar */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4 transition-colors duration-300">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Share2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                <span>Ijtimoiy Tarmoqlar Havolalari</span>
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                    Telegram Kanal Havolasi
+                  </label>
                   <input
-                    type="email"
-                    required
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                    placeholder="psixologiya.darslik@edu.uz"
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    type="url"
+                    value={telegramUrl}
+                    onChange={(e) => setTelegramUrl(e.target.value)}
+                    placeholder="https://t.me/..."
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
-              </div>
 
-              <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
-                  Telefon Raqami
-                </label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                    YouTube Darslar Havolasi
+                  </label>
                   <input
-                    type="text"
-                    required
-                    value={contactPhone}
-                    onChange={(e) => setContactPhone(e.target.value)}
-                    placeholder="+998 (71) 200-00-00"
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
-                  Ish Vaqti
-                </label>
-                <div className="relative">
-                  <Clock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                  <input
-                    type="text"
-                    required
-                    value={contactWorkHours}
-                    onChange={(e) => setContactWorkHours(e.target.value)}
-                    placeholder="Dushanba — Shanba, 09:00 dan 18:00 gacha"
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    type="url"
+                    value={youtubeUrl}
+                    onChange={(e) => setYoutubeUrl(e.target.value)}
+                    placeholder="https://youtube.com/..."
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
               </div>
